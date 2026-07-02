@@ -267,32 +267,92 @@ static void SetNoAggro(bool on) {
     }
 }
 
+// ---- menu theme: dark charcoal + purple accent, rounded (applied on each load) ----
+static const ImVec4 kAccent   = ImVec4(0.68f, 0.40f, 0.87f, 1.00f);
+static void ApplyTheme() {
+    ImGuiStyle& s = ImGui::GetStyle();
+    s.WindowRounding = 10.0f; s.ChildRounding = 8.0f;  s.FrameRounding = 6.0f;
+    s.PopupRounding  = 6.0f;  s.GrabRounding  = 6.0f;  s.ScrollbarRounding = 8.0f;
+    s.WindowBorderSize = 0.0f; s.FrameBorderSize = 0.0f;
+    s.WindowPadding = ImVec2(16, 14); s.FramePadding = ImVec2(10, 6);
+    s.ItemSpacing   = ImVec2(10, 9);  s.ItemInnerSpacing = ImVec2(8, 6);
+    s.ScrollbarSize = 12.0f; s.GrabMinSize = 12.0f; s.IndentSpacing = 18.0f;
+    s.SeparatorTextBorderSize = 2.0f; s.SeparatorTextPadding = ImVec2(16, 6);
+
+    const ImVec4 hi = ImVec4(0.78f, 0.52f, 0.95f, 1.00f);
+    const ImVec4 lo = ImVec4(0.40f, 0.24f, 0.55f, 1.00f);
+    ImVec4* c = s.Colors;
+    c[ImGuiCol_Text]                = ImVec4(0.88f, 0.88f, 0.92f, 1.00f);
+    c[ImGuiCol_TextDisabled]        = ImVec4(0.45f, 0.45f, 0.52f, 1.00f);
+    c[ImGuiCol_WindowBg]            = ImVec4(0.09f, 0.09f, 0.11f, 0.98f);
+    c[ImGuiCol_ChildBg]             = ImVec4(0.12f, 0.12f, 0.14f, 1.00f);
+    c[ImGuiCol_PopupBg]             = ImVec4(0.10f, 0.10f, 0.13f, 0.98f);
+    c[ImGuiCol_Border]              = ImVec4(0.20f, 0.20f, 0.24f, 0.50f);
+    c[ImGuiCol_FrameBg]             = ImVec4(0.16f, 0.16f, 0.19f, 1.00f);
+    c[ImGuiCol_FrameBgHovered]      = ImVec4(0.22f, 0.20f, 0.28f, 1.00f);
+    c[ImGuiCol_FrameBgActive]       = ImVec4(0.26f, 0.22f, 0.34f, 1.00f);
+    c[ImGuiCol_TitleBg]             = ImVec4(0.09f, 0.09f, 0.11f, 1.00f);
+    c[ImGuiCol_TitleBgActive]       = ImVec4(0.11f, 0.10f, 0.14f, 1.00f);
+    c[ImGuiCol_CheckMark]           = kAccent;
+    c[ImGuiCol_SliderGrab]          = kAccent;
+    c[ImGuiCol_SliderGrabActive]    = hi;
+    c[ImGuiCol_Button]              = ImVec4(0.18f, 0.17f, 0.22f, 1.00f);
+    c[ImGuiCol_ButtonHovered]       = lo;
+    c[ImGuiCol_ButtonActive]        = kAccent;
+    c[ImGuiCol_Header]              = ImVec4(0.24f, 0.20f, 0.32f, 1.00f);
+    c[ImGuiCol_HeaderHovered]       = lo;
+    c[ImGuiCol_HeaderActive]        = kAccent;
+    c[ImGuiCol_Separator]           = ImVec4(0.24f, 0.20f, 0.32f, 1.00f);
+    c[ImGuiCol_SeparatorHovered]    = lo;
+    c[ImGuiCol_SeparatorActive]     = kAccent;
+    c[ImGuiCol_ScrollbarBg]         = ImVec4(0.09f, 0.09f, 0.11f, 0.60f);
+    c[ImGuiCol_ScrollbarGrab]       = ImVec4(0.24f, 0.24f, 0.28f, 1.00f);
+    c[ImGuiCol_ScrollbarGrabHovered]= lo;
+    c[ImGuiCol_ScrollbarGrabActive] = kAccent;
+    c[ImGuiCol_ResizeGrip]          = ImVec4(0.24f, 0.20f, 0.32f, 0.60f);
+    c[ImGuiCol_ResizeGripHovered]   = lo;
+    c[ImGuiCol_ResizeGripActive]    = kAccent;
+}
+
 // ---- exports called by the loader ----
 extern "C" __declspec(dllexport) void Payload_Init(ImGuiContext* ctx, ImGuiMemAllocFunc a, ImGuiMemFreeFunc f, void* ud) {
     ImGui::SetAllocatorFunctions(a, f, ud);   // share the loader's allocator...
     ImGui::SetCurrentContext(ctx);            // ...and its context, so our ImGui:: calls render through the loader
+    ApplyTheme();                             // re-applied on every hot-reload
 }
 
 extern "C" __declspec(dllexport) void Payload_Render(int visible) {
     ApplyPlayerCheats();                       // runs every frame, even when the menu is hidden
     if (!visible) return;
 
-    ImGui::SetNextWindowSize(ImVec2(320, 0), ImGuiCond_FirstUseEver);
-    ImGui::Begin("LWN Trainer (hot-reload)");
-    ImGui::TextColored(ImVec4(0.6f, 0.9f, 1.0f, 1.0f), "LWN");
-    ImGui::Separator();
+    ImGui::SetNextWindowSize(ImVec2(360, 0), ImGuiCond_FirstUseEver);
+    ImGui::Begin("LWN Trainer");
+
+    ImGui::PushStyleColor(ImGuiCol_Text, kAccent);
+    ImGui::TextUnformatted("L W N   T R A I N E R");
+    ImGui::PopStyleColor();
+    ImGui::Spacing();
+
+    ImGui::SeparatorText("Survivability");
     ImGui::Checkbox("God Mode (HP)", &g_god);
     ImGui::Checkbox("Infinite MP", &g_infMP);
     ImGui::Checkbox("Infinite Stamina", &g_infSP);
+
+    ImGui::SeparatorText("Movement");
     if (ImGui::Checkbox("Infinite Jump", &g_infJump)) SetJump(g_infJump);
+
+    ImGui::SeparatorText("Combat");
     if (ImGui::Checkbox("Enemy Ignore Me (No Aggro)", &g_noAggro)) SetNoAggro(g_noAggro);
-    ImGui::Separator();
     ImGui::Checkbox("Fire Rate (no magic cooldown)", &g_fireRate);
+
+    ImGui::SeparatorText("Ult / Charge");
     ImGui::Checkbox("Persistent Ult (always charged)", &g_persistUlt);
     if (ImGui::Checkbox("Ult Charge Speed", &g_ultSpeed)) { if (!g_ultSpeed) RestoreUltSpeed(); }
+    ImGui::SetNextItemWidth(-60.0f);
     ImGui::SliderFloat("ult x", &g_ultMult, 1.0f, 10.0f, "%.1fx");
-    if (ImGui::Button("Reset Scan")) ResetScan();
-    ImGui::Separator();
+
+    ImGui::SeparatorText("Status");
+    if (ImGui::Button("Reset Scan", ImVec2(-1.0f, 0.0f))) ResetScan();
     {
         void* p = (g_cbdN > 0) ? g_cbds[0] : nullptr;
         if (p) {
@@ -309,8 +369,8 @@ extern "C" __declspec(dllexport) void Payload_Render(int visible) {
             ImGui::TextDisabled("player not found (enter gameplay, or Reset Scan)  cand=%d", g_cbdCandidates);
         }
     }
-    ImGui::Separator();
-    ImGui::TextDisabled("END/INSERT: menu   F5: reload payload");
+    ImGui::Spacing();
+    ImGui::TextDisabled("END / INSERT: menu    F5: reload");
     ImGui::End();
 }
 
