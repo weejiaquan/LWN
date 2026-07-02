@@ -1,4 +1,5 @@
 # LWN — Internal Game Trainer (Unity / IL2CPP)
+<img width="333" height="384" alt="image" src="https://github.com/user-attachments/assets/8a18ab6c-6251-4cae-a6c8-25151f0e5f58" />
 
 A from-scratch **internal trainer** for a single-player Unity (IL2CPP) game, built to practice
 **engine-agnostic direct-memory manipulation** — AOB signature scanning, hand-derived struct
