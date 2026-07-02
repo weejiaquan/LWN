@@ -54,11 +54,14 @@ trainer\build.bat
 
 ## Run
 
-```
-# with the game running:
-injector.exe loader.dll <target-process.exe>
-# in game:  END / INSERT toggles the menu,  F5 hot-reloads payload.dll
-```
+Launch the game first, then:
+
+- **Double-click `injector.exe`** — a small window lists running processes; pick the game and click
+  **Inject** (or double-click the row). `loader.dll`/`payload.dll` must sit next to `injector.exe`.
+- **Headless (dev/F5 flow):** `injector.exe loader.dll <target-process.exe>`
+
+In game: **END / INSERT** toggles the menu, **F5** hot-reloads `payload.dll`. If injection fails with
+an access error, run as admin.
 
 ## Tech
 
