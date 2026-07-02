@@ -1,0 +1,58 @@
+<?xml version="1.0" encoding="utf-8"?>
+<CheatTable CheatEngineTableVersion="46">
+  <CheatEntries>
+  <CheatEntry>
+    <ID>1</ID>
+    <Description>"Nobeta HP (float) [ptr]"</Description>
+    <VariableType>Float</VariableType>
+    <Address>GameAssembly.dll+0x20CC070</Address>
+    <Offsets>
+      <Offset>390</Offset>
+    </Offsets>
+  </CheatEntry>
+  <CheatEntry>
+    <ID>2</ID>
+    <Description>"Nobeta MP (float) [ptr]"</Description>
+    <VariableType>Float</VariableType>
+    <Address>GameAssembly.dll+0x20CC070</Address>
+    <Offsets>
+      <Offset>39C</Offset>
+    </Offsets>
+  </CheatEntry>
+  <CheatEntry>
+    <ID>3</ID>
+    <Description>"Nobeta Stamina (float) [ptr]"</Description>
+    <VariableType>Float</VariableType>
+    <Address>GameAssembly.dll+0x20CC070</Address>
+    <Offsets>
+      <Offset>3A8</Offset>
+    </Offsets>
+  </CheatEntry>
+  <CheatEntry>
+    <ID>4</ID>
+    <Description>"Infinite Jump"</Description>
+    <VariableType>Auto Assembler Script</VariableType>
+    <AssemblerScript>[ENABLE]
+// Infinite Jump - LWN
+// 1) force OnJumpKeyDown state-dispatch to Normal(0) so every press is a jumpable state
+aobscanmodule(INFJUMP_dispatch,GameAssembly.dll,8B 43 70 83 F8 06 0F 8E)
+// 2) NOP the "must be grounded" (isSky) check in the Normal jump path so it fires airborne
+aobscanmodule(INFJUMP_grounded,GameAssembly.dll,38 41 44 0F 85 ?? ?? ?? ?? 45 33 C0 8D 50 05)
+INFJUMP_dispatch:
+  db 31 C0 90
+INFJUMP_grounded+3:
+  db 90 90 90 90 90 90
+registersymbol(INFJUMP_dispatch)
+registersymbol(INFJUMP_grounded)
+
+[DISABLE]
+INFJUMP_dispatch:
+  db 8B 43 70
+INFJUMP_grounded+3:
+  db 0F 85 7B FF FF FF
+unregistersymbol(INFJUMP_dispatch)
+unregistersymbol(INFJUMP_grounded)
+</AssemblerScript>
+  </CheatEntry>
+  </CheatEntries>
+</CheatTable>

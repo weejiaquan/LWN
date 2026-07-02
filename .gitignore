@@ -1,0 +1,23 @@
+# build artifacts
+trainer/build/
+*.obj
+*.exp
+*.lib
+*.pdb
+*.ilk
+trainer/*.dll
+trainer/*.exe
+payload_live.dll
+cltest.obj
+
+# third-party dependencies (see README "Build")
+trainer/deps/
+
+# excluded: decompiled game metadata (proprietary)
+il2cpp_dump/
+
+# local tooling / editor / agent config
+.claude/
+.mcp.json
+CLAUDE.md
+.vs/
