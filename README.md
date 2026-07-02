@@ -6,7 +6,8 @@ offsets, pointer resolution, in-process code patching, and function hooking — 
 on engine-specific reflection tooling.
 
 > Reference / educational project. Single-player, offline, on a game I own. No online or
-> anti-cheat targets. Offsets and signatures are specific to one build and are not included.
+> anti-cheat targets. The byte signatures and struct offsets in the source target one specific
+> game build and don't identify the title.
 
 ## What it demonstrates
 
