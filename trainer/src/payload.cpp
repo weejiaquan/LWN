@@ -83,8 +83,7 @@ static void*  g_cbdClass = nullptr;
 static const int MAXCBD = 8;
 static void*  g_cbds[MAXCBD];       // every live player CBD (the game may keep duplicates)
 static int    g_cbdN = 0;
-static int    g_cbdScanCd = 0;      // throttle when none found
-static int    g_cbdRefresh = 0;     // frames until next full re-scan (to catch new duplicates)
+static int    g_cbdScanCd = 0;      // throttle rescans when the list is stale
 static int    g_cbdCandidates = 0;  // diagnostics
 static float  g_ultBase = 0.0f;     // stock g_fChargeSpeed, for restore
 static bool   g_ultBaseOk = false;
@@ -141,11 +140,11 @@ static void RefreshPlayers() {
     if (!il2.ok) return;
     if (!g_cbdClass) g_cbdClass = Il2Class("Assembly-CSharp.dll", "", "CharacterBaseData");
     if (!g_cbdClass) return;
-    if (!ListStale() && g_cbdRefresh > 0) { g_cbdRefresh--; return; }   // cache good; not time to refresh
-    if (g_cbdN == 0 && g_cbdScanCd > 0) { g_cbdScanCd--; return; }      // nothing found: throttle
-    ScanAllPlayerCBD();
-    g_cbdRefresh = 300;                                 // ~5s: re-scan to catch new duplicates
-    if (g_cbdN == 0) { g_cbdScanCd = 120; g_ultBaseOk = false; }
+    if (!ListStale()) return;                          // list fully valid -> never scan (no stutter)
+    if (g_cbdScanCd > 0) { g_cbdScanCd--; return; }    // list stale/empty: throttle the (heavy) rescan
+    ScanAllPlayerCBD();                                // one-off: only when the object set changed
+    g_cbdScanCd = (g_cbdN == 0) ? 120 : 20;            // 2s backoff if still nothing; small guard otherwise
+    if (g_cbdN == 0) g_ultBaseOk = false;
 }
 
 // ---- apply the CharacterBaseData-driven cheats (every frame, to every player CBD) ----
@@ -184,7 +183,6 @@ static void ResetScan() {
     g_cbdN = 0;
     g_cbdClass = nullptr;
     g_cbdScanCd = 0;
-    g_cbdRefresh = 0;
     g_cbdCandidates = 0;
     g_ultBaseOk = false;
 }
